@@ -1,38 +1,41 @@
 package logger
 
 import (
+	"fmt"
 	"log"
 	"os"
 )
 
-type Logger struct{}
+type Logger struct {
+	uuid string
+}
 
-func NewLogger() *Logger {
-	return &Logger{}
+func NewLogger(uuid string) *Logger {
+	return &Logger{uuid}
 }
 
 func (l *Logger) Debug(msg string, args ...interface{}) {
-	log.Printf("[DEBUG] "+msg, args...)
+	log.Printf(fmt.Sprintf("[DEBUG] %s ", l.uuid)+msg, args...)
 }
 
 func (l *Logger) Info(msg string, args ...interface{}) {
-	log.Printf("[INFO] "+msg, args...)
+	log.Printf(fmt.Sprintf("[INFO] %s ", l.uuid)+msg, args...)
 }
 
 func (l *Logger) Warning(msg string, args ...interface{}) {
-	log.Printf("[WARNING] "+msg, args...)
+	log.Printf(fmt.Sprintf("[WARNING] %s ", l.uuid)+msg, args...)
 }
 
 func (l *Logger) Error(msg string, args ...interface{}) {
-	log.Printf("[ERROR] "+msg, args...)
+	log.Printf(fmt.Sprintf("[ERROR] %s ", l.uuid)+msg, args...)
 }
 
 func (l *Logger) Fatal(msg string, args ...interface{}) {
-	log.Printf("[FATAL] "+msg, args...)
+	log.Printf(fmt.Sprintf("[FATAL] %s ", l.uuid)+msg, args...)
 	os.Exit(1)
 }
 
-var logger = NewLogger()
+var logger = NewLogger("missing_id")
 
 func Debug(msg string, args ...interface{}) {
 	logger.Debug(msg, args...)
