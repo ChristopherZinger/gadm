@@ -174,6 +174,7 @@ func (handler *GadmFeatureCollectionHandler) handle() {
 		http.Error(handler.writer, err.Error(), http.StatusInternalServerError)
 		return
 	}
+	// TODO: use geojson.UnmarshalFeature to unmarshal the feature collection ??
 
 	handler.setFeatureCollectionResponseHeaders(nextUrl)
 	handler.writer.Write(featureCollectionJSON)

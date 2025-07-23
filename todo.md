@@ -37,6 +37,7 @@
 [] create go routine for removing stale or expired tokens from cache
 [] find monitoring platform for analytics and observability
 [x] rate limiter or research how to prevent ddos attacks -> Caddy handles this or this lib -> https://github.com/go-chi/httprate
+[] swagger
 
 ## tile server ?
 

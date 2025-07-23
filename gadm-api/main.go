@@ -55,6 +55,10 @@ func main() {
 		NewAccessTokenCreationHandler(pgConn, r, w, r.Context()).handle()
 	})
 
+	mux.HandleFunc("/foo", func(w http.ResponseWriter, r *http.Request) {
+		newReverseGeocodingHandler(pgConn, r, w).handle()
+	})
+
 	handler := GetAuthMiddleWare(pgConn)(LoggingMiddleware(mux))
 
 	logger.Info("server_starting_on_port_8080")
