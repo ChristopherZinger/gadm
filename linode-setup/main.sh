@@ -28,6 +28,9 @@ else
     exit 1
 fi
 
+# TODO: explicitly check if all files are present in local folder 
+# - setup-users-and-ssh.sh, setup-postgres.sh, setup-caddy-and-firewall.sh
+
 # setup by root user. ssh password authentication. 
 # call it from ./secrets directory
 # TODO: copy files individually  
@@ -66,3 +69,23 @@ chmod +x setup-users-and-ssh.sh
 echo "Executing setup-users-and-ssh.sh"
 ./setup-users-and-ssh.sh
 EOF
+
+# ------------
+echo "Executing setup-postgres.sh on remote server: $REMOTE_HOST as $NON_ROOT_USER"
+ssh -i $SSH_KEY_PATH $NON_ROOT_USER@$REMOTE_HOST << 'EOF'
+#!/bin/bash
+set -e
+
+cd /tmp
+
+# Check if setup-postgres.sh exists
+if [ ! -f "setup-postgres.sh" ]; then
+    echo "Error: setup-postgres.sh not found"
+    exit 1
+fi
+
+
+echo "Executing setup-postgres.sh"
+./setup-postgres.sh
+EOF
+
