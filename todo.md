@@ -20,6 +20,8 @@
 
 [] - Tiles (raster or vector)
 
+- (https://tegola.io/), (https://www.postgresql.org/about/news/pg_tileserv-for-postgresqlpostgis-2016/)
+
 ## api
 
 [] write tests for exiting endpoints and utility functions
@@ -28,7 +30,7 @@
 [] - test min max limits
 [] - test sql injections
 [] add tracing id to logger
-[] add middleware for cors
+[] add middleware for cors - https://echo.labstack.com/docs/middleware/logger (check cors and other middlewares in this package)
 [] structured json logging
 [] Add more structured error handling
 [] Add request validation

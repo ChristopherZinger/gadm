@@ -13,3 +13,11 @@ services:
       - "5432:5432"
     volumes:
       - ./pg-data:/var/lib/postgresql/data
+  server:
+    image: gadm-api
+    container_name: gadm-server
+    ports:
+      - "8080:8080"
+    restart: always
+    depends_on:
+      - gadm-db

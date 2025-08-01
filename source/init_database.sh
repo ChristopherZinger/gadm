@@ -1,13 +1,13 @@
 
 echo "RESET GADM DB"
-docker cp ./reset_db_and_roles.sql gadm-db:/reset.sql
-docker exec -it gadm-db psql -U chris -d postgres -f /reset_db_and_roles.sql
+docker cp ./reset_db_and_roles.sql gadm-db:/reset_db_and_roles.sql
+docker exec -it gadm-db psql -U postgres -d postgres -f /reset_db_and_roles.sql
 
 sleep 2
 
 echo "INITIALIZE GADM DB"
 docker cp ./init_db_and_roles.sql gadm-db:/init_db_and_roles.sql
-docker exec -it gadm-db psql -U chris -d gadm -f /init_db_and_roles.sql
+docker exec -it gadm-db psql -U postgres -d gadm -f /init_db_and_roles.sql
 
 sleep 2
 
