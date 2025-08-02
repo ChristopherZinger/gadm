@@ -61,6 +61,10 @@ if [ ! -f ".env" ]; then
     exit 1
 fi
 
+# TODO setup docker
+# sudo usermod -aG docker $USER
+# or this # echo $CR_PAT | sudo docker login ghcr.io -u ChristopherZinger --password-stdin
+
 chmod +x setup-users-and-ssh.sh 
 
 echo "Executing setup-users-and-ssh.sh"
