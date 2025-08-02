@@ -1,0 +1,30 @@
+# Example: Using dedicated migration service
+services:
+  gadm-db:
+    image: ghcr.io/christopherzinger/gadmdb:latest
+    platform: linux/x86_64
+    container_name: ${DB_HOST}
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5432:5432"
+
+  gadm-migrations:
+    build: ./gadm-migrations
+    container_name: gadm-migrations
+    environment:
+      - DATABASE_URL=postgres://${ADMIN_USER}:${ADMIN_PASSWORD}@${DB_HOST}:5432/${GADM_DB_NAME}?sslmode=disable
+    depends_on:
+      - gadm-db
+    restart: "no" # Run once and exit
+    command: ["up"]
+# volumes:
+#   gadm_db_data:
+# Usage examples:
+# docker-compose -f docker-compose.migrations-service.yml up  # Full stack
+# docker-compose -f docker-compose.migrations-service.yml run gadm-migrations create add_user_table
+# docker-compose -f docker-compose.migrations-service.yml run gadm-migrations status
+# docker-compose -f docker-compose.migrations-service.yml run gadm-migrations down --steps 1
