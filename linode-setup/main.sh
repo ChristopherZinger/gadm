@@ -35,7 +35,7 @@ fi
 # call it from ./secrets directory
 # TODO: copy files individually  
 echo "Copying files to remote server: $REMOTE_HOST" "as $ROOT_USER"
-rsync -avz -e ssh ./ root@$REMOTE_HOST:/tmp
+rsync -avz -e ssh ./ root@$REMOTE_HOST:/tmp/boot_gadm
 
 # Check if rsync was successful
 if [ $? -ne 0 ]; then
@@ -49,8 +49,7 @@ ssh $ROOT_USER@$REMOTE_HOST << 'EOF'
 #!/bin/bash
 set -e # exit on error
 
-cd /tmp 
-ls -lah
+cd /tmp/boot_gadm
 
 # Check if script exists
 if [ ! -f "setup-users-and-ssh.sh" ]; then
@@ -76,15 +75,20 @@ ssh -i $SSH_KEY_PATH $NON_ROOT_USER@$REMOTE_HOST << 'EOF'
 #!/bin/bash
 set -e
 
-cd /tmp
+cd /tmp/boot_gadm
+
+
+# Check if install-docker.sh exists
+if [ ! -f "install-docker.sh" ]; then
+    echo "Error: install-docker.sh not found"
+    exit 1
+fi
 
 # Check if setup-postgres.sh exists
 if [ ! -f "setup-postgres.sh" ]; then
     echo "Error: setup-postgres.sh not found"
     exit 1
 fi
-
-
 echo "Executing setup-postgres.sh"
 ./setup-postgres.sh
 EOF

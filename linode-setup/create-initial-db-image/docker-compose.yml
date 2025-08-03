@@ -1,10 +1,14 @@
 version: "3.8"
 
 services:
-  gadm-api:
-    image: gadm-api:latest
-    platform: linux/amd64
-    container_name: gadm-api-test
+  gadm-db:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      platforms:
+        - linux/amd64
+    # image: gadm-api:latest  # Not using pre-built image - building locally
+    container_name: gadm-db
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
