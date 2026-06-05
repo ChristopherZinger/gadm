@@ -5,8 +5,33 @@
 	import type { SidePanelView } from '$lib/components/nav/Nav.svelte';
 	import Nav from '$lib/components/nav/Nav.svelte';
 	import { selectedAdmInfo } from '$lib/stores/map-selection';
+	import { onMount } from 'svelte';
 
 	let sidePanelView = $state<SidePanelView>('adm');
+
+	onMount(() => {
+		fetch('/api/test', {
+			headers: {
+				'content-type': 'application/json',
+				method: 'GET'
+				// method: 'POST'
+			}
+		})
+			.then((res) => {
+				console.log(res);
+				if (res.ok) {
+					return res.json();
+				}
+				console.error(res.statusText);
+				return null;
+			})
+			.then((data) => {
+				console.log(data);
+			})
+			.catch((err) => {
+				console.error(err);
+			});
+	});
 </script>
 
 <div class="flex h-screen w-screen flex-row gap-3 p-3">

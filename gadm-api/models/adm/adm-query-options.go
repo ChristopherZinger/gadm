@@ -35,6 +35,7 @@ func (builder *admQueryOptsBuilder) SetStartAfterFid(startAfterFid string) *admQ
 }
 
 func (builder *admQueryOptsBuilder) SetBatchSize(batchSize int) *admQueryOptsBuilder {
+	// TODO: batchize based on lv; no necessarely here , mayve in http?
 	builder.conf.batchSize = batchSize
 	return builder
 }
