@@ -61,14 +61,6 @@ func startRestApi() {
 		mux.HandleFunc(handlerInfo.Url, handlerInfo.Handler)
 	}
 
-	featureCollectionHandlers, err := handlers.CreateFeatureCollectionHandlers(pgConn)
-	if err != nil {
-		logger.Fatal("failed_to_create_feature_collection_handlers %v", err)
-	}
-	for _, handlerInfo := range featureCollectionHandlers {
-		mux.HandleFunc(handlerInfo.Url, handlerInfo.Handler)
-	}
-
 	createAccessTokenHandlerInfo := handlers.GetAccessTokenCreationHandlerInfo(pgConn)
 	mux.HandleFunc(createAccessTokenHandlerInfo.Url, createAccessTokenHandlerInfo.Handler)
 
@@ -78,7 +70,7 @@ func startRestApi() {
 	mux.HandleFunc("/api/v1/adm-neighbors", admHandler.AdmNeighborsHandler)
 	mux.HandleFunc("/api/v1/reverse-geocode", admHandler.AdmForLatLngHandler)
 
-	u := url.URL{Path: "/api/v1/fc-test"}
+	u := url.URL{Path: "/api/v1/fc"}
 	mux.HandleFunc(
 		u.String(),
 		func(w http.ResponseWriter, r *http.Request) {
