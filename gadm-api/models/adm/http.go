@@ -1,6 +1,7 @@
 package adm
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -116,78 +117,60 @@ func getPointFromRequestBody(r *http.Request) (utils.Point, error) {
 	return utils.NewPointLngLat(geometry.Point[0], geometry.Point[1]), nil
 }
 
-func (handler *Handler) validateAdmFcQueryParams(urlQuery url.Values) (admQueryOpts, error) {
-	startAfterId := urlQuery.Get("start-after-id")
-	startAfterFid := urlQuery.Get("start-after-fid")
-	batchSize := urlQuery.Get("batch-size")
-	lvString := urlQuery.Get("lv")
-
-	getLvInt := func(lv string) (int, error) {
-		_lv, err := strconv.Atoi(lv)
-		if err != nil {
-			return 0, fmt.Errorf("failed_int_conversion %v", err)
-		}
-		if _lv < 0 || _lv > 5 {
-			return 0, fmt.Errorf("range_error %v", err)
-		}
-		return _lv, nil
+func getLevelIntFromString(level string) (*int, error) {
+	if level == "" {
+		return nil, nil
 	}
-	var _lv *int
-	if lvString != "" {
-		__lv, err := getLvInt(lvString)
-		if err != nil {
-			return admQueryOpts{}, fmt.Errorf("failed_parsing_query_param_lv: %v", err)
-		}
-		_lv = &__lv
-	}
-
-	var _batchSize int
-	var err error
-	getBatchSizeForLv := func(lv int, batchSize int) int {
-		if lv < 2 {
-			return utils.Clamp(batchSize, 1, 5)
-		}
-		if lv < 4 {
-			return utils.Clamp(batchSize, 1, 20)
-		}
-		return utils.Clamp(batchSize, 1, 50)
-	}
-	if batchSize != "" {
-		_batchSize, err = strconv.Atoi(batchSize)
-		if err != nil {
-			return admQueryOpts{}, fmt.Errorf("failed_int_conversion batch_size %v", err)
-		}
-		if _lv != nil {
-			_batchSize = getBatchSizeForLv(*_lv, _batchSize)
-		} else {
-			_batchSize = utils.Clamp(_batchSize, 1, 20)
-		}
-	}
-
-	optsBuilder := NewAdmQueryOptsBuilder()
-	optsBuilder.SetBatchSize(&_batchSize)
-	optsBuilder.SetIncludeGeometry(true)
-	if _lv != nil {
-		optsBuilder.SetLv(*_lv)
-	}
-	if startAfterId != "" {
-		optsBuilder.SetStartAfterId(startAfterId)
-	}
-	if startAfterFid != "" {
-		optsBuilder.SetStartAfterFid(startAfterFid)
-	}
-
-	opts, err := optsBuilder.Build()
+	_lv, err := strconv.Atoi(level)
 	if err != nil {
-		return admQueryOpts{}, fmt.Errorf("failed_to_build_adm_query_opts %v", err)
+		return &_lv, fmt.Errorf("failed_int_conversion %v", err)
 	}
-	return opts, nil
+	if _lv < 0 || _lv > 5 {
+		return &_lv, fmt.Errorf("range_error %v", err)
+	}
+	return &_lv, nil
+}
+
+func getBatchSizeIntFromString(batchSize string) (*int, error) {
+	if batchSize == "" {
+		return nil, nil
+	}
+	_batchSize, err := strconv.Atoi(batchSize)
+	if err != nil {
+		return &_batchSize, fmt.Errorf("failed_int_conversion %v", err)
+	}
+	return &_batchSize, nil
 }
 
 func (handler *Handler) GetAdmFeatureCollectionHandler(w http.ResponseWriter, r *http.Request, baseUrl url.URL) {
-	opts, err := handler.validateAdmFcQueryParams(r.URL.Query())
+	startAfterId := r.URL.Query().Get("start-after-id")
+	startAfterFid := r.URL.Query().Get("start-after-fid")
+	batchSize := r.URL.Query().Get("batch-size")
+	lvString := r.URL.Query().Get("lv")
+
+	_lv, err := getLevelIntFromString(lvString)
 	if err != nil {
-		logger.Error("failed_to_validate_adm_fc_query_params %v", err)
+		logger.Error("failed_parsing_query_param_lv: %v", err)
+		http.Error(w, "invalid_request", http.StatusBadRequest)
+		return
+	}
+
+	_batchSize, err := getBatchSizeIntFromString(batchSize)
+	if err != nil {
+		logger.Error("failed_parsing_query_param_batch_size: %v", err)
+		http.Error(w, "invalid_request", http.StatusBadRequest)
+		return
+	}
+
+	optsBuilder := NewAdmQueryOptsBuilder()
+	optsBuilder.SetLv(_lv)
+	optsBuilder.SetBatchSize(_batchSize)
+	optsBuilder.SetStartAfterId(startAfterId)
+	optsBuilder.SetStartAfterFid(startAfterFid)
+	optsBuilder.SetIncludeGeometry(true)
+	opts, err := optsBuilder.Build()
+	if err != nil {
+		logger.Error("failed_to_build_adm_query_opts %v", err)
 		http.Error(w, "invalid_request", http.StatusBadRequest)
 		return
 	}
@@ -230,4 +213,99 @@ func getAdmsNextUrl(baseUrl url.URL, lastAdm *geojson.Feature, opts admQueryOpts
 	baseUrl.RawQuery = query.Encode()
 
 	return baseUrl.String()
+}
+
+func (handler *Handler) AdmGeojsonlHandler(w http.ResponseWriter, r *http.Request) {
+	logger.Info("geojsonl_handler_called")
+	startAfterId := r.URL.Query().Get("start-after-id")
+	startAfterFid := r.URL.Query().Get("start-after-fid")
+	batchSize := r.URL.Query().Get("batch-size")
+	lvString := r.URL.Query().Get("lv")
+
+	_lv, err := getLevelIntFromString(lvString)
+	if err != nil {
+		logger.Error("failed_parsing_query_param_lv: %v", err)
+		http.Error(w, "invalid_request", http.StatusBadRequest)
+		return
+	}
+
+	_batchSize, err := getBatchSizeIntFromString(batchSize)
+	if err != nil {
+		logger.Error("failed_parsing_query_param_batch_size: %v", err)
+		http.Error(w, "invalid_request", http.StatusBadRequest)
+		return
+	}
+
+	optsBuilder := NewAdmQueryOptsBuilder()
+	optsBuilder.SetLv(_lv)
+	optsBuilder.SetBatchSize(_batchSize)
+	optsBuilder.SetStartAfterId(startAfterId)
+	optsBuilder.SetStartAfterFid(startAfterFid)
+	optsBuilder.SetIncludeGeometry(true)
+	opts, err := optsBuilder.Build()
+	if err != nil {
+		logger.Error("failed_to_validate_adm_fc_query_params %v", err)
+		http.Error(w, "invalid_request", http.StatusBadRequest)
+		return
+	}
+
+	flusher, err := NewFlusher(r.Context(), w)
+	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+
+	ch := make(chan json.RawMessage, 10)
+	go func() {
+		err := handler.service.getAdmFeaturesStream(r.Context(), ch, opts)
+		if err != nil {
+			logger.Error("failed_to_get_adm_geojsonl %v", err)
+			return
+		}
+	}()
+
+	for admJson := range ch {
+		err := flusher.Flush(admJson)
+		if err != nil {
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+	}
+}
+
+type Flusher struct {
+	w       io.Writer
+	flusher http.Flusher
+	ctx     context.Context
+}
+
+func NewFlusher(ctx context.Context, w io.Writer) (*Flusher, error) {
+	flusher, ok := w.(http.Flusher)
+	if !ok {
+		return nil, fmt.Errorf("ResponseWriter doesn't support flushing")
+	}
+
+	return &Flusher{
+		w:       w,
+		flusher: flusher,
+		ctx:     ctx,
+	}, nil
+}
+
+func (f *Flusher) Flush(data json.RawMessage) error {
+	if _, err := f.w.Write(data); err != nil {
+		return fmt.Errorf("failed to write data: %w", err)
+	}
+	if _, err := f.w.Write([]byte("\n")); err != nil {
+		return fmt.Errorf("failed to write newline: %w", err)
+	}
+
+	f.flusher.Flush()
+
+	select {
+	case <-f.ctx.Done():
+		return f.ctx.Err()
+	default:
+		return nil
+	}
 }

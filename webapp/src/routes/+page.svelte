@@ -5,8 +5,73 @@
 	import type { SidePanelView } from '$lib/components/nav/Nav.svelte';
 	import Nav from '$lib/components/nav/Nav.svelte';
 	import { selectedAdmInfo } from '$lib/stores/map-selection';
+	// import { PUBLIC_API_WS_URL } from '$env/static/public';
+	import { onMount } from 'svelte';
 
 	let sidePanelView = $state<SidePanelView>('adm');
+
+	onMount(() => {
+		return;
+		// TODO: backend domain should be ENV VAR ?
+		//const url = PUBLIC_API_WS_URL || 'ws://api.worldlines.dev/ws';
+		// const url = 'ws://api.worldlines.dev/ws';
+		// const socket = new WebSocket(url);
+
+		// socket.addEventListener('open', () => {
+		// 	console.log('ws: connected to', url);
+		// 	socket.send(JSON.stringify({ type: 'hello', from: 'webapp' }));
+		// });
+
+		// socket.addEventListener('message', (event) => {
+		// 	try {
+		// 		console.log('ws: message', JSON.parse(event.data));
+		// 	} catch {
+		// 		console.log('ws: raw message', event.data);
+		// 	}
+		// });
+
+		// socket.addEventListener('error', (event) => {
+		// 	console.error('ws: error', event);
+		// });
+
+		// socket.addEventListener('close', (event) => {
+		// 	console.log('ws: closed', event.code, event.reason);
+		// });
+
+		// setInterval(() => {
+		// 	socket.send(JSON.stringify({ type: 'hello', from: 'webapp' }));
+		// }, 1000);
+
+		// return () => {
+		// 	if (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING) {
+		// 		socket.close(1000, 'unmount');
+		// 	}
+		// };
+	});
+
+	// function callTestApi() {
+	// 	fetch('/api/test', {
+	// 		headers: {
+	// 			'content-type': 'application/json',
+	// 			method: 'GET'
+	// 			// method: 'POST'
+	// 		}
+	// 	})
+	// 		.then((res) => {
+	// 			console.log(res);
+	// 			if (res.ok) {
+	// 				return res.json();
+	// 			}
+	// 			console.error(res.statusText);
+	// 			return null;
+	// 		})
+	// 		.then((data) => {
+	// 			console.log(data);
+	// 		})
+	// 		.catch((err) => {
+	// 			console.error(err);
+	// 		});
+	// }
 </script>
 
 <div class="flex h-screen w-screen flex-row gap-3 p-3">

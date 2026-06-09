@@ -39,7 +39,7 @@ services:
     platform: linux/amd64
     container_name: gadm-migrations
     environment:
-      DATABASE_URL: 'postgres://${PG_USER}:${PG_PASSWORD}@${DB_HOST}:${DB_PORT}/${PG_DB_NAME}'
+      DATABASE_URL: 'postgresql://postgres:secret@gadm-db:5432/gadm'
     depends_on:
       - ${DB_HOST}
     restart: "no" # Run once and exit

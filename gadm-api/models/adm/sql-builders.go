@@ -83,7 +83,7 @@ func getSelectAdmsSqlQuery(options admQueryOpts) (string, []interface{}, error) 
 		fields = append(
 			fields,
 			"ST_AsGeoJSON(g.geom, 6) as geom",
-			"ST_AsGeoJSON(g.bbox, 6) as bbox",
+			"ST_AsGeoJSON(g.bbox, 6) as bbox", // todo - this should return array or coordinates
 		)
 	}
 	query := psql.
