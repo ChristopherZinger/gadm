@@ -1,4 +1,5 @@
 # export ndgeojson from postgres
+
 for level in 0 1 2 3 4 5; do
   echo "Exporting level $level"
   ogr2ogr -f GeoJSONSeq geopackage_all_layers/pg_ndgeojson_export/adm_$level.geojsonl \

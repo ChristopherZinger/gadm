@@ -5,6 +5,7 @@
 	import UserGeometryLayer from './layers/UserGeometryLayer.svelte';
 	import MapProvider from './MapProvider.svelte';
 	import MapInteraction from './MapInteraction.svelte';
+	import MapperFoo from './MapperFoo.svelte';
 </script>
 
 <div style="height: 100%; width: 100%;">
@@ -14,6 +15,7 @@
 			<UserGeometryLayer {map} />
 			<DrawFeatureLayer {map} />
 			<MapInteraction {map} />
+			<MapperFoo {map} />
 		{/snippet}
 	</MapProvider>
 </div>

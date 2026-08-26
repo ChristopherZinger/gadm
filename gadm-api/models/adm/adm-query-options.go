@@ -42,6 +42,7 @@ func (builder *admQueryOptsBuilder) SetStartAfterFid(startAfterFid string) *admQ
 func (builder *admQueryOptsBuilder) SetLvAndBatchSize(lv *int, batchSize *int) *admQueryOptsBuilder {
 	builder.conf.lv = lv
 
+	// TODO: clumping should be done in http separatelly for geojsonl and fc - different logic
 	if lv != nil && batchSize != nil {
 		var _batchSize int
 		if *lv < 2 {

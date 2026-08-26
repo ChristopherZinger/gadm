@@ -1,7 +1,6 @@
 <script lang="ts">
 	import type * as maplibregl from 'maplibre-gl';
 	import { onDestroy, onMount } from 'svelte';
-	import _ from 'lodash';
 
 	type Props = { map: maplibregl.Map; lv: number; featureId: string | null | number };
 	let { map, lv, featureId }: Props = $props();
@@ -10,6 +9,12 @@
 		const id = featureId;
 		const timeoutId = setTimeout(() => {
 			const filter: maplibregl.FilterSpecification = id ? ['==', ['id'], id] : ['literal', false];
+
+			// const filter: maplibregl.FilterSpecification = [
+			// 	'==',
+			// 	['get', 'md5_geom_binary_hash'],
+			// 	'99ce34ea57aefd86ce935e327ff29cd5'
+			// ];
 
 			map.setFilter(`adm-hover-${lv}`, filter);
 		}, 150);
